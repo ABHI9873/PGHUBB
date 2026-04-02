@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vignaharta PG — PG Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f5f4f0;
+  --bg2: #eceae4;
+  --bg3: #ffffff;
+  --border: #d8d5cc;
+  --border2: #c8c5bc;
+  --text: #1a1a18;
+  --text2: #5a5952;
+  --text3: #8a8880;
+  --green: #852ec0;
+  --green-bg: #dab8e0;
+  --green-border: #bd63cd;
+  --amber: #7a5012;
+  --amber-bg: #fdf0da;
+  --amber-border: #f5c87a;
+  --amber-text: #eab663;
+  --red: #ec1b1b;
+  --red-bg: #fdeaea;
+  --red-border: #ad6262;
+  --red-text: #6a1818;
+  --wa: #18d42b;
+  --wa-dark: #128C7E;
+  --radius: 10px;
+  --radius-sm: 6px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow-md: 0 4px 12px rgba(0,0,0,0.1), 0 2px 4px rgba(0,0,0,0.06);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* ─── TOPBAR ─── */
+.topbar {
+  background: var(--bg3);
+  border-bottom: 1px solid var(--border);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+.logo {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  padding: 14px 20px 14px 0;
+  border-right: 1px solid var(--border);
+  margin-right: 8px;
+  color: var(--text);
+}
+.logo span { color: var(--green); }
+.nav-tab {
+  padding: 14px 16px;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text3);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s;
+  white-space: nowrap;
+  user-select: none;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--green); border-bottom-color: var(--green); font-weight: 500; }
+
+/* ─── LAYOUT ─── */
+.page { display: none; padding: 24px; max-width: 1000px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* ─── NOTIFICATION ─── */
+.notif {
+  position: fixed;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  background: var(--green);
+  color: #fff;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  z-index: 999;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: var(--shadow-md);
+}
+.notif.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ─── CARDS ─── */
+.card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+.card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 20px; }
+.stat-card {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+}
+.stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 6px; font-weight: 500; }
+.stat-val { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; color: var(--text); }
+.stat-val.green { color: var(--green); }
+.stat-val.red { color: var(--red); }
+.stat-val.amber { color: var(--amber); }
+
+/* ─── SECTION TITLES ─── */
+.sec-title { font-size: 14px; font-weight: 600; margin-bottom: 14px; color: var(--text); }
+.sec-sub { font-size: 12px; color: var(--text3); margin-bottom: 14px; }
+
+/* ─── BADGES ─── */
+.badge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+.badge-paid { background: var(--green-bg); color: var(--green-text); border: 1px solid var(--green-border); }
+.badge-due { background: var(--amber-bg); color: var(--amber-text); border: 1px solid var(--amber-border); }
+.badge-late { background: var(--red-bg); color: var(--red-text); border: 1px solid var(--red-border); }
+
+/* ─── BUILDING VIEW ─── */
+.legend { display: flex; gap: 20px; font-size: 12px; color: var(--text3); margin-bottom: 18px; flex-wrap: wrap; }
+.legend-item { display: flex; align-items: center; gap: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-booked { background: var(--green); }
+.dot-partial { background: #c47c10; }
+.dot-vacant { background: #aaa89e; }
+
+.floor-section { margin-bottom: 20px; }
+.floor-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--text3);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.floor-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.floor-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+
+.flat-card {
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  padding: 12px 14px;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+  background: var(--bg3);
+}
+.flat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.flat-card.booked { background: var(--green-bg); border-color: var(--green-border); }
+.flat-card.partial { background: var(--amber-bg); border-color: var(--amber-border); }
+.flat-card.vacant { background: var(--bg); border-color: var(--border); }
+.flat-name { font-size: 13px; font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 6px; }
+.flat-meta { font-size: 11px; color: var(--text3); }
+
+/* ─── ROOMS/BEDS ─── */
+.rooms-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.room-card { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; background: var(--bg); }
+.room-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text3); margin-bottom: 8px; }
+.bed-row { display: flex; gap: 8px; }
+.bed-btn {
+  flex: 1;
+  padding: 10px 6px;
+  border-radius: var(--radius-sm);
+  border: 1px solid;
+  font-size: 11px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  text-align: center;
+  line-height: 1.4;
+  transition: opacity 0.1s;
+}
+.bed-btn.occ { background: var(--green-bg); border-color: var(--green-border); color: var(--green-text); }
+.bed-btn.free { background: var(--bg3); border-color: var(--border); color: var(--text3); }
+.bed-btn:hover { opacity: 0.8; }
+
+/* ─── TENANT ROWS ─── */
+.tenant-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.tenant-row:last-child { border: none; }
+.avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--green-bg);
+  border: 1px solid var(--green-border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green-text);
+  flex-shrink: 0;
+  font-family: 'DM Mono', monospace;
+}
+.tenant-info { flex: 1; min-width: 0; }
+.tenant-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.tenant-loc { font-size: 12px; color: var(--text3); margin-bottom: 2px; }
+.tenant-dates { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; }
+.tenant-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+/* ─── PAYMENT ROWS ─── */
+.pay-section-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.pay-section-hdr-title { font-size: 13px; font-weight: 600; }
+.pay-section-hdr-title.red { color: var(--red); }
+
+.pay-row {
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  align-items: start;
+  gap: 14px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.pay-row:last-child { border: none; }
+.pay-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+.pay-loc { font-size: 12px; color: var(--text3); margin-bottom: 6px; }
+.pay-contact-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pay-phone {
+  font-size: 12px;
+  color: var(--text2);
+  font-family: 'DM Mono', monospace;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  padding: 3px 8px;
+  border-radius: 4px;
+}
+.pay-right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.pay-rent { font-size: 14px; font-weight: 600; font-family: 'DM Mono', monospace; color: var(--text); }
+
+/* ─── BUTTONS ─── */
+.btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  border: 1px solid;
+  transition: background 0.12s;
+}
+.btn-primary { background: var(--green); color: #fff; border-color: var(--green); }
+.btn-primary:hover { background: #156b52; }
+.btn-danger { background: var(--red-bg); color: var(--red-text); border-color: var(--red-border); }
+.btn-ghost { background: transparent; color: var(--text2); border-color: var(--border); }
+.btn-ghost:hover { background: var(--bg); }
+.btn-sm { padding: 5px 12px; font-size: 12px; }
+.btn-row { display: flex; gap: 8px; margin-top: 18px; justify-content: flex-end; }
+
+.btn-wa {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--wa);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  padding: 5px 10px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.12s;
+  white-space: nowrap;
+}
+.btn-wa:hover { background: var(--wa-dark); }
+
+.notify-all-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--wa);
+  color: #fff;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  padding: 6px 14px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.notify-all-btn:hover { background: var(--wa-dark); }
+
+.pay-status-sel {
+  padding: 5px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg3);
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* ─── FILTER BAR ─── */
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+  align-items: center;
+}
+.filter-bar input, .filter-bar select {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg3);
+  color: var(--text);
+}
+.filter-bar input { flex: 1; min-width: 160px; }
+.filter-bar input:focus, .filter-bar select:focus { outline: 2px solid var(--green); outline-offset: 1px; }
+
+/* ─── VACANCY BARS ─── */
+.vacancy-bar-wrap { height: 8px; background: var(--bg2); border-radius: 4px; overflow: hidden; margin: 5px 0 14px; }
+.vacancy-bar { height: 100%; background: var(--green); border-radius: 4px; transition: width 0.4s; }
+
+/* ─── MODAL ─── */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15,15,15,0.45);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(2px);
+}
+.modal {
+  background: var(--bg3);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  padding: 26px;
+  max-width: 460px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-md);
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.modal-header h3 { font-size: 16px; font-weight: 600; }
+.modal-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--text3); line-height: 1; padding: 2px 6px; border-radius: 4px; }
+.modal-close:hover { background: var(--bg); color: var(--text); }
+
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text3); margin-bottom: 5px; text-transform: uppercase; letter-spacing: 0.3px; }
+.field input, .field select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  transition: border-color 0.12s;
+}
+.field input:focus, .field select:focus { outline: none; border-color: var(--green); background: var(--bg3); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* ─── UNPAID ALERT CARD ─── */
+.unpaid-card {
+  background: #fff8f8;
+  border: 1px solid var(--red-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  box-shadow: var(--shadow);
+  margin-bottom: 16px;
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo">PG<span>Hub</span></div>
+  <div class="nav-tab active" onclick="showPage('dashboard')">Dashboard</div>
+  <div class="nav-tab" onclick="showPage('building')">Building</div>
+  <div class="nav-tab" onclick="showPage('tenants')">Tenants</div>
+  <div class="nav-tab" onclick="showPage('payments')">Payments</div>
+  <div class="nav-tab" onclick="showPage('vacancy')">Vacancy</div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<!-- ═══ DASHBOARD ═══ -->
+<div id="page-dashboard" class="page active">
+  <div class="card-grid" id="stats-grid"></div>
+  <div class="card">
+    <div class="sec-title">Recent Move-ins</div>
+    <div id="recent-list"></div>
+  </div>
+</div>
+
+<!-- ═══ BUILDING ═══ -->
+<div id="page-building" class="page">
+  <div class="legend">
+    <div class="legend-item"><span class="dot dot-booked"></span> Fully booked</div>
+    <div class="legend-item"><span class="dot dot-partial"></span> Partially booked</div>
+    <div class="legend-item"><span class="dot dot-vacant"></span> Vacant</div>
+  </div>
+  <div id="building-view"></div>
+</div>
+
+<!-- ═══ TENANTS ═══ -->
+<div id="page-tenants" class="page">
+  <div class="filter-bar">
+    <input type="text" id="tenant-search" placeholder="Search tenant by name..." oninput="renderTenants()">
+    <select id="tenant-floor" onchange="renderTenants()">
+      <option value="">All Floors</option>
+      <option>Floor 1</option><option>Floor 2</option><option>Floor 3</option><option>Floor 4</option><option>Floor 5</option>
+    </select>
+    <button class="btn btn-primary" onclick="openAddTenant()">+ Add Tenant</button>
+  </div>
+  <div class="card" id="tenant-list"></div>
+</div>
+
+<!-- ═══ PAYMENTS ═══ -->
+<div id="page-payments" class="page">
+  <div class="filter-bar">
+    <select id="pay-filter" onchange="renderPayments()">
+      <option value="">All Tenants</option>
+      <option value="Paid">Paid</option>
+      <option value="Due">Due</option>
+      <option value="Late">Late</option>
+    </select>
+  </div>
+
+  <!-- Unpaid Alert Section -->
+  <div class="unpaid-card" id="unpaid-section">
+    <div class="pay-section-hdr">
+      <span class="pay-section-hdr-title red" id="unpaid-title">Pending / Late Payments</span>
+      <button class="notify-all-btn" onclick="notifyAll()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+        Notify All Unpaid
+      </button>
+    </div>
+    <div id="unpaid-list"></div>
+  </div>
+
+  <!-- All Payments -->
+  <div class="card">
+    <div class="pay-section-hdr">
+      <span class="pay-section-hdr-title">All Tenants</span>
+    </div>
+    <div id="payment-list"></div>
+  </div>
+</div>
+
+<!-- ═══ VACANCY ═══ -->
+<div id="page-vacancy" class="page">
+  <div class="card-grid" id="vacancy-stats"></div>
+  <div class="card" id="vacancy-detail"></div>
+</div>
+
+<!-- ═══ FLAT MODAL ═══ -->
+<div class="overlay" id="flat-modal" style="display:none" onclick="if(event.target===this)closeFlatModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="flat-modal-title">Flat Detail</h3>
+      <button class="modal-close" onclick="closeFlatModal()">✕</button>
+    </div>
+    <div id="flat-modal-body"></div>
+  </div>
+</div>
+
+<!-- ═══ TENANT MODAL ═══ -->
+<div class="overlay" id="tenant-modal" style="display:none" onclick="if(event.target===this)closeTenantModal()">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="tenant-modal-title">Add Tenant</h3>
+      <button class="modal-close" onclick="closeTenantModal()">✕</button>
+    </div>
+    <div class="field"><label>Full Name</label><input type="text" id="t-name" placeholder="e.g. Rohan Sharma"></div>
+    <div class="field-row">
+      <div class="field"><label>Floor</label>
+        <select id="t-floor">
+          <option value="1">Floor 1</option><option value="2">Floor 2</option><option value="3">Floor 3</option><option value="4">Floor 4</option><option value="5">Floor 5</option>
+        </select>
+      </div>
+      <div class="field"><label>Flat</label>
+        <select id="t-flat">
+          <option value="A">Flat A</option><option value="B">Flat B</option><option value="C">Flat C</option><option value="D">Flat D</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Room</label>
+        <select id="t-room"><option value="1">Room 1</option><option value="2">Room 2</option><option value="3">Room 3</option></select>
+      </div>
+      <div class="field"><label>Bed</label>
+        <select id="t-bed"><option value="1">Bed 1</option><option value="2">Bed 2</option></select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Move-in Date</label><input type="date" id="t-movein"></div>
+      <div class="field"><label>Move-out Date</label><input type="date" id="t-moveout"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>Monthly Rent (₹)</label><input type="number" id="t-rent" placeholder="8000"></div>
+      <div class="field"><label>Phone (WhatsApp)</label><input type="text" id="t-phone" placeholder="91XXXXXXXXXX"></div>
+    </div>
+    <div class="field"><label>Payment Status</label>
+      <select id="t-paystatus"><option value="Paid">Paid</option><option value="Due">Due</option><option value="Late">Late</option></select>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeTenantModal()">Cancel</button>
+      <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteTenant()" style="display:none">Delete Tenant</button>
+      <button class="btn btn-primary" onclick="saveTenant()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────────
+let editingId = null;
+let tenants = JSON.parse(localStorage.getItem("tenants")) || [
+  {id:1, name:'Rohan Sharma',  floor:3, flat:'A', room:1, bed:1, movein:'2024-06-01', moveout:'2025-06-01', rent:7000, phone:'9876543210', payStatus:'Paid'},
+  {id:2, name:'Priya Verma',   floor:3, flat:'A', room:1, bed:2, movein:'2024-07-15', moveout:'2025-07-15', rent:7000, phone:'9812341234', payStatus:'Paid'},
+  {id:3, name:'Amit Joshi',    floor:3, flat:'A', room:2, bed:1, movein:'2024-08-01', moveout:'2025-08-01', rent:7000, phone:'9923456789', payStatus:'Due'},
+  {id:4, name:'Sneha Patil',   floor:2, flat:'B', room:1, bed:1, movein:'2024-05-10', moveout:'2025-05-10', rent:7000, phone:'9011223344', payStatus:'Paid'},
+  {id:5, name:'Karan Mehta',   floor:2, flat:'B', room:2, bed:2, movein:'2024-09-01', moveout:'2025-09-01', rent:7000, phone:'9988776655', payStatus:'Late'},
+  {id:6, name:'Ananya Desai',  floor:1, flat:'C', room:3, bed:1, movein:'2024-03-20', moveout:'2025-03-20', rent:7000, phone:'9776655443', payStatus:'Paid'},
+  {id:7, name:'Vikram Singh',  floor:4, flat:'D', room:1, bed:1, movein:'2024-10-01', moveout:'2025-10-01', rent:7000, phone:'9654321098', payStatus:'Due'},
+  {id:8, name:'Meera Nair',    floor:5, flat:'A', room:2, bed:1, movein:'2024-11-15', moveout:'2025-11-15', rent:7000, phone:'9543210987', payStatus:'Paid'},
+  {id:9, name:'Rahul Gupta',   floor:5, flat:'B', room:1, bed:2, movein:'2024-12-01', moveout:'2025-12-01', rent:7000, phone:'9432109876', payStatus:'Paid'},
+];
+let nextId = 10;
+const FLOORS=5, FLATS=['A','B','C','D'], ROOMS=[1,2,3], BEDS=[1,2];
+
+function totalBeds(){ return FLOORS*FLATS.length*ROOMS.length*BEDS.length; }
+function occupiedBeds(){ return tenants.length; }
+function vacantBeds(){ return totalBeds()-occupiedBeds(); }
+function tenantAtBed(f,fl,r,b){ return tenants.find(t=>t.floor==f&&t.flat==fl&&t.room==r&&t.bed==b); }
+function flatTenants(f,fl){ return tenants.filter(t=>t.floor==f&&t.flat==fl); }
+function flatStatus(f,fl){
+  const ts=flatTenants(f,fl), cap=ROOMS.length*BEDS.length;
+  if(!ts.length) return 'vacant';
+  if(ts.length===cap) return 'booked';
+  return 'partial';
+}
+function initials(n){ return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase(); }
+function badgeClass(s){ return s==='Paid'?'badge-paid':s==='Due'?'badge-due':'badge-late'; }
+
+function waLink(phone, name, rent){
+  const msg = encodeURIComponent(`Hi ${name},\n\nThis is a reminder from PGHub that your rent of ₹${rent} is currently pending.\n\nKindly pay at the earliest to avoid any inconvenience.\n\nThank you!`);
+  const num = phone.replace(/\D/g,'');
+  const full = num.startsWith('91') ? num : '91'+num;
+  return `https://wa.me/${full}?text=${msg}`;
+}
+
+// ─── NAVIGATION ─────────────────────────────────────────────────
+function showPage(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  const tabs={dashboard:0,building:1,tenants:2,payments:3,vacancy:4};
+  document.querySelectorAll('.nav-tab')[tabs[p]].classList.add('active');
+  if(p==='dashboard') renderDashboard();
+  if(p==='building') renderBuilding();
+  if(p==='tenants') renderTenants();
+  if(p==='payments') renderPayments();
+  if(p==='vacancy') renderVacancy();
+}
+
+// ─── DASHBOARD ──────────────────────────────────────────────────
+function renderDashboard(){
+  const paid=tenants.filter(t=>t.payStatus==='Paid').length;
+  const due=tenants.filter(t=>t.payStatus==='Due').length;
+  const late=tenants.filter(t=>t.payStatus==='Late').length;
+  const revenue=tenants.filter(t=>t.payStatus==='Paid').reduce((s,t)=>s+t.rent,0);
+  document.getElementById('stats-grid').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total Beds</div><div class="stat-val">${totalBeds()}</div></div>
+    <div class="stat-card"><div class="stat-label">Occupied</div><div class="stat-val green">${occupiedBeds()}</div></div>
+    <div class="stat-card"><div class="stat-label">Vacant</div><div class="stat-val">${vacantBeds()}</div></div>
+    <div class="stat-card"><div class="stat-label">Late Payments</div><div class="stat-val red">${late}</div></div>
+    <div class="stat-card"><div class="stat-label">Revenue Collected</div><div class="stat-val green">₹${revenue.toLocaleString()}</div></div>
+    <div class="stat-card"><div class="stat-label">Unpaid (Due + Late)</div><div class="stat-val amber">${due+late}</div></div>
+  `;
+  const recent=[...tenants].sort((a,b)=>new Date(b.movein)-new Date(a.movein)).slice(0,5);
+  document.getElementById('recent-list').innerHTML = recent.map(t=>`
+    <div class="tenant-row">
+      <div class="avatar">${initials(t.name)}</div>
+      <div class="tenant-info">
+        <div class="tenant-name">${t.name}</div>
+        <div class="tenant-loc">Floor ${t.floor} &nbsp;·&nbsp; Flat ${t.flat} &nbsp;·&nbsp; Room ${t.room} &nbsp;·&nbsp; Bed ${t.bed}</div>
+        <div class="tenant-dates">Moved in: ${t.movein}</div>
+      </div>
+      <span class="badge ${badgeClass(t.payStatus)}">${t.payStatus}</span>
+    </div>
+  `).join('');
+}
+
+// ─── BUILDING ───────────────────────────────────────────────────
+function renderBuilding(){
+  let html='';
+  for(let f=FLOORS;f>=1;f--){
+    html+=`<div class="floor-section"><div class="floor-label">Floor ${f}</div><div class="floor-row">`;
+    for(const fl of FLATS){
+      const st=flatStatus(f,fl);
+      const ts=flatTenants(f,fl);
+      const dotClass=st==='booked'?'dot-booked':st==='partial'?'dot-partial':'dot-vacant';
+      html+=`<div class="flat-card ${st}" onclick="openFlatModal(${f},'${fl}')">
+        <div class="flat-name"><span class="dot ${dotClass}"></span> F${f}-${fl}</div>
+        <div class="flat-meta">${ts.length} / ${ROOMS.length*BEDS.length} beds occupied</div>
+      </div>`;
+    }
+    html+=`</div></div>`;
+  }
+  document.getElementById('building-view').innerHTML=html;
+}
+
+function openFlatModal(floor,flat){
+  document.getElementById('flat-modal-title').textContent=`Floor ${floor} — Flat ${flat}`;
+  let html=`<div class="rooms-grid">`;
+  for(const r of ROOMS){
+    html+=`<div class="room-card"><div class="room-title">Room ${r}</div><div class="bed-row">`;
+    for(const b of BEDS){
+      const t=tenantAtBed(floor,flat,r,b);
+      if(t){
+        html+=`<button class="bed-btn occ" onclick="openEditTenant(${t.id})"><strong>Bed ${b}</strong><br>${t.name.split(' ')[0]}</button>`;
+      } else {
+        html+=`<button class="bed-btn free" onclick="openAddTenantAt(${floor},'${flat}',${r},${b})"><strong>Bed ${b}</strong><br>Vacant</button>`;
+      }
+    }
+    html+=`</div></div>`;
+  }
+  html+=`</div>`;
+  document.getElementById('flat-modal-body').innerHTML=html;
+  document.getElementById('flat-modal').style.display='flex';
+}
+function closeFlatModal(){ document.getElementById('flat-modal').style.display='none'; }
+
+// ─── TENANTS ────────────────────────────────────────────────────
+function renderTenants(){
+  const q=(document.getElementById('tenant-search').value||'').toLowerCase();
+  const floorF=document.getElementById('tenant-floor').value;
+  let list=tenants.filter(t=>{
+    const mq=!q||t.name.toLowerCase().includes(q);
+    const mf=!floorF||(t.floor==parseInt(floorF.replace('Floor ','')));
+    return mq&&mf;
+  });
+  if(!list.length){
+    document.getElementById('tenant-list').innerHTML=`<div style="padding:24px;text-align:center;color:var(--text3);font-size:13px">No tenants found</div>`;
+    return;
+  }
+  document.getElementById('tenant-list').innerHTML=list.map(t=>`
+    <div class="tenant-row">
+      <div class="avatar">${initials(t.name)}</div>
+      <div class="tenant-info">
+        <div class="tenant-name">${t.name}</div>
+        <div class="tenant-loc">Floor ${t.floor} &nbsp;·&nbsp; Flat ${t.flat} &nbsp;·&nbsp; Room ${t.room} &nbsp;·&nbsp; Bed ${t.bed}</div>
+        <div class="tenant-dates">${t.movein} → ${t.moveout} &nbsp;|&nbsp; ₹${t.rent.toLocaleString()}/mo &nbsp;|&nbsp; ${t.phone}</div>
+      </div>
+      <div class="tenant-actions">
+        <span class="badge ${badgeClass(t.payStatus)}">${t.payStatus}</span>
+        <button class="btn btn-ghost btn-sm" onclick="openEditTenant(${t.id})">Edit</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── PAYMENTS ───────────────────────────────────────────────────
+function renderPayments(){
+  const filt=document.getElementById('pay-filter').value;
+  const unpaid=tenants.filter(t=>t.payStatus==='Due'||t.payStatus==='Late');
+  const unpaidSec=document.getElementById('unpaid-section');
+  document.getElementById('unpaid-title').textContent=`Pending / Late Payments (${unpaid.length})`;
+  unpaidSec.style.display=unpaid.length?'block':'none';
+  document.getElementById('unpaid-list').innerHTML=unpaid.map(t=>payRow(t,true)).join('');
+
+  const list=filt?tenants.filter(t=>t.payStatus===filt):[...tenants];
+  document.getElementById('payment-list').innerHTML=list.length
+    ? list.map(t=>payRow(t,false)).join('')
+    : `<div style="padding:24px;text-align:center;color:var(--text3);font-size:13px">No records</div>`;
+}
+
+function payRow(t, showWa){
+  return `
+  <div class="pay-row">
+    <div class="avatar">${initials(t.name)}</div>
+    <div>
+      <div class="pay-name">${t.name}</div>
+      <div class="pay-loc">Floor ${t.floor} &nbsp;·&nbsp; Flat ${t.flat} &nbsp;·&nbsp; Room ${t.room} &nbsp;·&nbsp; Bed ${t.bed}</div>
+      <div class="pay-contact-row">
+        <span class="pay-phone">${t.phone}</span>
+        ${showWa?`<a class="btn-wa" href="${waLink(t.phone,t.name,t.rent)}" target="_blank">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+          WhatsApp
+        </a>`:''}
+      </div>
+    </div>
+    <div class="pay-right">
+      <span class="pay-rent">₹${t.rent.toLocaleString()}</span>
+      <span class="badge ${badgeClass(t.payStatus)}">${t.payStatus}</span>
+      <select class="pay-status-sel" onchange="changePayStatus(${t.id},this.value)">
+        <option ${t.payStatus==='Paid'?'selected':''}>Paid</option>
+        <option ${t.payStatus==='Due'?'selected':''}>Due</option>
+        <option ${t.payStatus==='Late'?'selected':''}>Late</option>
+      </select>
+    </div>
+  </div>`;
+}
+
+function changePayStatus(id,val){
+saveData();
+  const t=tenants.find(x=>x.id===id);
+  if(t){ t.payStatus=val; renderPayments(); renderDashboard(); showNotif(`Payment updated for ${t.name}`); }
+}
+function notifyAll(){
+  const unpaid=tenants.filter(t=>t.payStatus==='Due'||t.payStatus==='Late');
+  if(!unpaid.length){ showNotif('No unpaid tenants!'); return; }
+  unpaid.forEach(t=>window.open(waLink(t.phone,t.name,t.rent),'_blank'));
+  showNotif(`WhatsApp opened for ${unpaid.length} tenant(s)`);
+}
+
+// ─── VACANCY ────────────────────────────────────────────────────
+function renderVacancy(){
+  const occ=occupiedBeds(), tot=totalBeds(), vac=tot-occ, pct=Math.round(occ/tot*100);
+  document.getElementById('vacancy-stats').innerHTML=`
+    <div class="stat-card"><div class="stat-label">Total Capacity</div><div class="stat-val">${tot} beds</div></div>
+    <div class="stat-card"><div class="stat-label">Occupied</div><div class="stat-val green">${occ}</div></div>
+    <div class="stat-card"><div class="stat-label">Vacant</div><div class="stat-val">${vac}</div></div>
+    <div class="stat-card"><div class="stat-label">Occupancy Rate</div><div class="stat-val green">${pct}%</div></div>
+  `;
+  let html=`<div class="sec-title">Occupancy by Floor</div>`;
+  for(let f=1;f<=FLOORS;f++){
+    const booked=tenants.filter(t=>t.floor===f).length;
+    const cap=FLATS.length*ROOMS.length*BEDS.length;
+    const pf=Math.round(booked/cap*100);
+    html+=`
+      <div style="margin-bottom:16px">
+        <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px">
+          <span style="font-weight:500">Floor ${f}</span>
+          <span style="color:var(--text3);font-family:'DM Mono',monospace">${booked} / ${cap} beds &nbsp;·&nbsp; ${pf}%</span>
+        </div>
+        <div class="vacancy-bar-wrap"><div class="vacancy-bar" style="width:${pf}%"></div></div>
+      </div>`;
+  }
+  document.getElementById('vacancy-detail').innerHTML=html;
+}
+
+// ─── TENANT MODAL ───────────────────────────────────────────────
+function openAddTenant(){
+  editingId=null;
+  document.getElementById('tenant-modal-title').textContent='Add Tenant';
+  document.getElementById('delete-btn').style.display='none';
+  clearForm();
+  document.getElementById('tenant-modal').style.display='flex';
+}
+function openAddTenantAt(floor,flat,room,bed){
+  closeFlatModal();
+  openAddTenant();
+  document.getElementById('t-floor').value=floor;
+  document.getElementById('t-flat').value=flat;
+  document.getElementById('t-room').value=room;
+  document.getElementById('t-bed').value=bed;
+}
+function openEditTenant(id){
+  closeFlatModal();
+  editingId=id;
+  const t=tenants.find(x=>x.id===id);
+  if(!t) return;
+  document.getElementById('tenant-modal-title').textContent='Edit Tenant';
+  document.getElementById('delete-btn').style.display='inline-flex';
+  document.getElementById('t-name').value=t.name;
+  document.getElementById('t-floor').value=t.floor;
+  document.getElementById('t-flat').value=t.flat;
+  document.getElementById('t-room').value=t.room;
+  document.getElementById('t-bed').value=t.bed;
+  document.getElementById('t-movein').value=t.movein;
+  document.getElementById('t-moveout').value=t.moveout;
+  document.getElementById('t-rent').value=t.rent;
+  document.getElementById('t-phone').value=t.phone;
+  document.getElementById('t-paystatus').value=t.payStatus;
+  document.getElementById('tenant-modal').style.display='flex';
+}
+function closeTenantModal(){ document.getElementById('tenant-modal').style.display='none'; editingId=null; }
+function clearForm(){
+  ['t-name','t-movein','t-moveout','t-rent','t-phone'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('t-floor').value=1;
+  document.getElementById('t-flat').value='A';
+  document.getElementById('t-room').value=1;
+  document.getElementById('t-bed').value=1;
+  document.getElementById('t-paystatus').value='Paid';
+}
+function saveTenant(){
+saveData();
+  const name=document.getElementById('t-name').value.trim();
+  if(!name){ alert('Please enter tenant name'); return; }
+  const floor=parseInt(document.getElementById('t-floor').value);
+  const flat=document.getElementById('t-flat').value;
+  const room=parseInt(document.getElementById('t-room').value);
+  const bed=parseInt(document.getElementById('t-bed').value);
+  const movein=document.getElementById('t-movein').value;
+  const moveout=document.getElementById('t-moveout').value;
+  const rent=parseInt(document.getElementById('t-rent').value)||8000;
+  const phone=document.getElementById('t-phone').value;
+  const payStatus=document.getElementById('t-paystatus').value;
+  if(editingId){
+    const conflict=tenants.find(x=>x.id!==editingId&&x.floor===floor&&x.flat===flat&&x.room===room&&x.bed===bed);
+    if(conflict){ alert(`Bed already assigned to ${conflict.name}`); return; }
+    Object.assign(tenants.find(x=>x.id===editingId),{name,floor,flat,room,bed,movein,moveout,rent,phone,payStatus});
+    showNotif(`Updated: ${name}`);
+  } else {
+    const conflict=tenantAtBed(floor,flat,room,bed);
+    if(conflict){ alert(`Bed already assigned to ${conflict.name}`); return; }
+    tenants.push({id:nextId++,name,floor,flat,room,bed,movein,moveout,rent,phone,payStatus});
+    showNotif(`${name} added successfully`);
+  }
+  closeTenantModal();
+  renderTenants(); renderBuilding(); renderDashboard(); renderVacancy();
+}
+function deleteTenant(){
+saveData();
+  if(!editingId) return;
+  const t=tenants.find(x=>x.id===editingId);
+  if(!t||!confirm(`Remove ${t.name} from the system?`)) return;
+  tenants=tenants.filter(x=>x.id!==editingId);
+  showNotif(`${t.name} removed`);
+  closeTenantModal();
+  renderTenants(); renderBuilding(); renderDashboard(); renderVacancy();
+}
+
+// ─── NOTIFICATION ───────────────────────────────────────────────
+function showNotif(msg){
+  const el=document.getElementById('notif');
+  el.textContent=msg;
+  el.classList.add('show');
+  setTimeout(()=>el.classList.remove('show'),3000);
+}
+
+// ─── INIT ───────────────────────────────────────────────────────
+function saveData(){
+  localStorage.setItem("tenants", JSON.stringify(tenants));
+}
+renderDashboard();
+</script>
+</body>
+</html>
